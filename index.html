@@ -219,7 +219,7 @@ iresult:()=>{const m=S.im,hit=m.spy.includes(m.voted);
  return[el('div',{class:'card'},el('p',{class:'mute'},hit?'Импостера вычислили':m.voted+' не импостер'),el('div',{class:'big'},m.spy.join(', ')),el('p',{class:'mute'},m.spy.length>1?'были импостерами':'был импостером'),el('p',{class:'song'},'Слово: '+m.word)),board(),btn('Следующий раунд',()=>{S.players=[...m.players];impStart()},'go'),btn('Выйти в меню',toHome)]}
 };
 function starter(n,key){let i=Math.floor(Math.random()*n);if(n>1&&i===S[key])i=(i+1+Math.floor(Math.random()*(n-1)))%n;S[key]=i;return i}
-function next(winner){remember();if(winner!=null)S.scores[winner]=(S.scores[winner]||0)+1;S.turn=winner!=null&&croc()?S.players.indexOf(winner):S.turn+1;S.card=null;go('turn')}
+function next(winner){remember();if(winner!=null)S.scores[winner]=(S.scores[winner]||0)+1;S.turn=winner!=null?S.players.indexOf(winner):S.turn+1;S.card=null;go('turn')}
 function board(){return el('div',{class:'stack'},el('h2',null,'Счёт'),...[...S.players].sort((a,b)=>(S.scores[b]||0)-(S.scores[a]||0)).map(p=>el('div',{class:'row item'},face(p),el('span',{class:'grow'},p),el('b',null,String(S.scores[p]||0)))))}
 function addPlayer(){const i=document.getElementById('name'),n=i?.value.trim();if(!n)return;if(S.players.includes(n)){msg='Такое имя уже есть.'}else{S.players.push(n);msg='';i.value=''}save();render();document.getElementById('name')?.focus()}
 const form=(fn,...kids)=>el('form',{class:'row',onsubmit:e=>{e.preventDefault();fn()}},...kids);
