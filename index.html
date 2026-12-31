@@ -104,6 +104,7 @@ function deal(){if(S.screen==='card')remember();const songs=list('songs'),sounds
  let free=songs.filter(s=>!S.used.includes(s.id));if(!free.length){S.used=[];free=songs}
  const s=pick(free);S.used.push(s.id);S.card={song:s.t,sound:FIXED[s.t]||pick(sounds).t,end:S.timer?Date.now()+S.sec*1000:0};go('card')}
 const croc=()=>S.game==='croc';
+function newSound(){remember();const free=list('sounds').map(x=>x.t).filter(t=>t!==S.card.sound);if(free.length)S.card.sound=pick(free);save();render()}
 function dealCroc(){if(S.screen==='card')remember();const l=S.level;let pool=[...CROC.words[l],...(S.phrases?CROC.phrases[l]:[])];
  if(S.adult)pool.push(...CROC.adult[0],...(S.phrases?CROC.adult[1]:[]));
  let free=pool.filter(w=>!S.seen.includes(w));if(!free.length){S.seen=S.seen.filter(w=>!pool.includes(w));free=pool.filter(w=>w!==S.card?.word)}
@@ -249,7 +250,7 @@ turn(){if(croc())return crocTurn();return[el('div',{class:'card'},el('p',{class:
 card(){if(croc())return crocCard();const c=S.card,t=c.end?el('div',{class:'timer','aria-live':'off'}):null;
  if(t){const upd=()=>{left=Math.max(0,Math.ceil((c.end-Date.now())/1000));t.textContent=left?left:'Время вышло';alarm(c.end,left);if(!left)clearInterval(tick)};tick=setInterval(upd,250);upd()}
  return[el('p',{class:'mute'},'Поёт: '+singer()),(()=>{const k=c.song.indexOf(' - ');return el('div',{class:'deck'},el('div',{class:'card'},k>0&&el('p',{class:'mute'},c.song.slice(0,k)),el('div',{class:'song',style:'font-size:28px;font-weight:900'},k>0?c.song.slice(k+3):c.song),el('div',{class:'sound'},el('small',null,'СПОЙ ЗВУКОМ'),el('div',{class:'snd'+(c.sound.length>12?' long':'')},c.sound))),el('span',{class:'cat','aria-hidden':'true'},'🐱'))})(),t,
- btn('Угадали! 🎉',()=>go('who'),'go'),btn('Никто не угадал',()=>next(null)),btn('Другая песня',deal),btn('Закончить игру',()=>go('end'))]},
+ btn('Угадали! 🎉',()=>go('who'),'go'),btn('Никто не угадал',()=>next(null)),!FIXED[S.card.song]&&list('sounds').length>1&&btn('Другой звук',newSound),btn('Другая песня',deal),btn('Закончить игру',()=>go('end'))]},
 who(){return[el('h2',null,'Кто угадал?'),...S.players.filter(p=>p!==singer()).map(p=>el('button',{type:'button',class:'who',onclick:()=>{confetti();next(p)}},face(p),p)),btn('Назад к карточке',()=>go('card'))]},
 end(){const max=Math.max(0,...S.players.map(p=>S.scores[p]||0)),w=S.players.filter(p=>(S.scores[p]||0)===max);
  return[el('div',{class:'card'},el('p',{class:'mute'},max?(w.length>1?'Ничья':'Победитель'):'Пока никто не угадал'),max>0&&el('div',{class:'big'},w.join(', '))),board(),
